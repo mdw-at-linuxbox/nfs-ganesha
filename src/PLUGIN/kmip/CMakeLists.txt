@@ -30,7 +30,7 @@ set(plugin_kmip_SRCS
   )
 add_library(kmip_fscrypt MODULE ${plugin_kmip_SRCS})
 add_sanitizers(kmip_fscrypt)
-target_link_libraries(kmip_fscrypt
+target_link_libraries(kmip_fscrypt PRIVATE
   ganesha_nfsd
   ${SYSTEM_LIBRARIES}
   ${RADOS_LIBRARIES}
