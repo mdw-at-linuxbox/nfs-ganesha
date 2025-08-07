@@ -1050,21 +1050,26 @@ int kmip_root_cb_func(struct exp_root_callback *cb,
 	int rc = 0;
 	unsigned char *value;
 	size_t value_len, len;
+	char *errmsg;
 
 	struct io_fscrypt_setkey fscrypt_key;
 
 	if (!data->kmip_key_id) {
 		status = obj->obj_ops->control(obj, FSCRYPT_VERIFY_NOT_ENCRYPTED, NULL);
-		if (FSAL_IS_ERROR(status)) {
+		if (FSAL_IS_SUCCESS(status)) {
+			LogEvent(COMPONENT_FSAL,
+				"no kmip key; unencrypted directory passes muster, export = %d",
+				export->export_id);
+		} else if (status.major == ERR_FSAL_NOTSUPP) {
+			LogEvent(COMPONENT_FSAL,
+				"no kmip key; no encryption support passes muster, export = %d, status = %d/%d",
+				export->export_id, status.major, status.minor);
+		} else {
 			LogCrit(COMPONENT_FSAL,
 				"no kmip key; encrypted directory, export = %d, status = %d/%d",
 				export->export_id, status.major, status.minor);
 			rc = status.minor;
 			if (!rc) rc = EINVAL;
-		} else {
-			LogEvent(COMPONENT_FSAL,
-				"no kmip key; unencrypted directory passes muster, export = %d",
-				export->export_id);
 		}
 		goto Done;
 	}
@@ -1097,13 +1102,27 @@ int kmip_root_cb_func(struct exp_root_callback *cb,
 
 	kmip_memset(&fscrypt_key, 0, sizeof fscrypt_key);
 
-	if (!FSAL_IS_SUCCESS(status)) {
-		LogCrit(COMPONENT_FSAL, "keyset failed: kmip_key_id = %s, export = %d, error = %d/%d",
-			data->kmip_key_id, export->export_id, status.major, status.minor);
-		rc = EINVAL;
-	} else {
+	if (FSAL_IS_SUCCESS(status)) {
 		LogEvent(COMPONENT_FSAL, "keyset success: kmip_key_id = %s, export = %d",
 			data->kmip_key_id, export->export_id);
+	} else {
+		switch(status.major) {
+		case ERR_FSAL_EXIST:
+			errmsg = " (existing policy mismatch)";
+			break;
+		case ERR_FSAL_NOTEMPTY:
+			errmsg = " (directory not empty)";
+			break;
+		case ERR_FSAL_NOTSUPP:
+			errmsg = " (no encryption support)";
+			break;
+		default:
+			errmsg = "";
+		}
+		LogCrit(COMPONENT_FSAL, "keyset failed: kmip_key_id = %s, export = %d, error = %d/%d%s%s",
+			data->kmip_key_id, export->export_id, status.major, status.minor,
+			*errmsg ? " " : "", errmsg);
+		rc = EINVAL;
 	}
 
 Done:
