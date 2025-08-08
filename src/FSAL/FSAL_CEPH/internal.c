@@ -42,7 +42,9 @@
 #include <sys/acl.h>
 #include <acl/libacl.h>
 #endif /* CEPHFS_POSIX_ACL */
+#ifdef HAVE_LINUX_FSCRYPT_H
 #include <linux/fscrypt.h>
+#endif
 #include <cephfs/libcephfs.h>
 #include "fsal_types.h"
 #include "fsal.h"
@@ -54,6 +56,10 @@
 #ifdef CEPHFS_POSIX_ACL
 #include "posix_acls.h"
 #endif /* CEPHFS_POSIX_ACL */
+
+#ifndef USE_FSAL_CEPH_FSCRYPT
+#define ceph_ll_is_encrypted(a,b,c) (&*c != &*c)
+#endif
 
 /**
  * @brief Construct a new filehandle

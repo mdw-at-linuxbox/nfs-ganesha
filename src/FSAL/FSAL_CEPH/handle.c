@@ -38,7 +38,9 @@
 #endif
 #include <fcntl.h>
 #include <sys/xattr.h>
+#ifdef HAVE_LINUX_FSCRYPT_H
 #include <linux/fscrypt.h>
+#endif
 #include <cephfs/libcephfs.h>
 #include "fsal.h"
 #include "fsal_types.h"
@@ -3050,6 +3052,7 @@ static void ceph_fsal_handle_to_key(struct fsal_obj_handle *handle_pub,
 	fh_desc->len = sizeof(handle->key);
 }
 
+#ifdef USE_FSAL_CEPH_FSCRYPT
 static void init_policy(struct my_ceph_fscrypt_key_identifier *kid,
 	struct fscrypt_policy_v2 *policy)
 {
@@ -3060,20 +3063,31 @@ static void init_policy(struct my_ceph_fscrypt_key_identifier *kid,
 	policy->flags = FSCRYPT_POLICY_FLAGS_PAD_32;
 	memcpy(policy->master_key_identifier, kid->raw, FSCRYPT_KEY_IDENTIFIER_SIZE);
 }
+#endif
 
 static fsal_status_t ceph_fsal_control(struct fsal_obj_handle *obj_hdl,
 				       int operation, void *data)
 {
+#ifdef USE_FSAL_CEPH_FSCRYPT
+#define UNUSED_IF_NOT_FSCRYPT /**/
+#else
+#define UNUSED_IF_NOT_FSCRYPT  __attribute__((unused))
+#endif
 	fsal_status_t status;
+	UNUSED_IF_NOT_FSCRYPT
 	struct ceph_export *export =
 		container_of(op_ctx->fsal_export, struct ceph_export, export);
+	UNUSED_IF_NOT_FSCRYPT
 	struct ceph_handle *myself =
 		container_of(obj_hdl, struct ceph_handle, handle);
+#ifdef USE_FSAL_CEPH_FSCRYPT
 	struct fscrypt_policy_v2 policy[1];
 	struct my_ceph_fscrypt_key_identifier kid[1];
+#endif
+	UNUSED_IF_NOT_FSCRYPT
 	int retval = 0;
-	switch(operation)
-	{
+	switch(operation) {
+#ifdef USE_FSAL_CEPH_FSCRYPT
 	case FSCRYPT_SETKEY:
 	{
 		struct io_fscrypt_setkey *key = data;
@@ -3101,6 +3115,7 @@ static fsal_status_t ceph_fsal_control(struct fsal_obj_handle *obj_hdl,
 			status = fsalstat(ERR_FSAL_NOTSUPP, ENODATA);
 		}
 	} break;
+#endif
 	default:
 		status = fsalstat(ERR_FSAL_NOTSUPP, ENOTSUP);
 	}

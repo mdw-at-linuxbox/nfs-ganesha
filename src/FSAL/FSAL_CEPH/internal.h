@@ -39,7 +39,9 @@
 #ifndef FSAL_CEPH_INTERNAL_INTERNAL__
 #define FSAL_CEPH_INTERNAL_INTERNAL__
 
+#ifdef HAVE_LINUX_FSCRYPT_H
 #include <linux/fscrypt.h>
+#endif
 #include <cephfs/libcephfs.h>
 #include "fsal.h"
 #include "fsal_types.h"
