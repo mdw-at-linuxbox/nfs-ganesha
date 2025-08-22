@@ -1031,11 +1031,13 @@ static fsal_status_t file_io_advise(struct fsal_obj_handle *obj_hdl,
 
 /* file_close
  * default case not supported
+ *	.. log at debug because in some configurations this
+ *	error can be "normal" (ie, kmip_fscrypt with ceph + vfs).
  */
 
 static fsal_status_t file_control(struct fsal_obj_handle *obj_hdl, int operation, void *data)
 {
-	LogCrit(COMPONENT_FSAL, "Invoking unsupported FSAL operation");
+	LogDebug(COMPONENT_FSAL, "Invoking unsupported FSAL operation");
 	return fsalstat(ERR_FSAL_NOTSUPP, ENOTSUP);
 }
 
