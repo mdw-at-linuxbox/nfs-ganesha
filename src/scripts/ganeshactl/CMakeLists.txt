@@ -163,10 +163,11 @@ if(Python3_FOUND)
         COMMAND ${Python3_EXECUTABLE} ${SETUP_PY} install --skip-build --no-compile --prefix=\$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX})"
       )
   else()
+    string(APPEND CTL_DESTDIR "${CMAKE_CURRENT_SOURCE_DIR}/../myinstaller.py --prefix \"${CMAKE_INSTALL_PREFIX}\"")
     install(
       CODE
       "execute_process(WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-        COMMAND ${Python3_EXECUTABLE} -m installer --destdir \$ENV{DESTDIR} dist/ganeshactl-${GANESHA_MAJOR_VERSION}${GANESHA_MINOR_VERSION}-py3-none-any.whl)"
+        COMMAND ${Python3_EXECUTABLE} ${CTL_DESTDIR} dist/ganeshactl-${GANESHA_MAJOR_VERSION}${GANESHA_MINOR_VERSION}-py3-none-any.whl)"
       )
   endif()
 endif(Python3_FOUND)

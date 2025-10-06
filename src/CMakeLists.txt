@@ -1178,7 +1178,8 @@ if(USE_CAPS)
 endif(USE_CAPS)
 
 # default to ON so that it does the right thing in the CentOS CI
-goption(USE_LEGACY_PYTHON_INSTALL "Use 'python setup.py install'" ON)
+goption(USE_LEGACY_PYTHON_INSTALL "Use 'python setup.py install'" OFF)
+gopt_test(USE_LEGACY_PYTHON_INSTALL)
 
 # Check if we have libblkid and libuuid, will just be reported under one
 # flag USE_BLKID
