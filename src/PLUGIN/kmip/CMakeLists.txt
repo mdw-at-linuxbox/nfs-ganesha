@@ -33,9 +33,7 @@ add_sanitizers(kmip_fscrypt)
 target_link_libraries(kmip_fscrypt PRIVATE
   ganesha_nfsd
   ${SYSTEM_LIBRARIES}
-  ${RADOS_LIBRARIES}
   ${LDFLAG_DISALLOW_UNDEF})
-# include_directories(${RADOS_INCLUDE_DIR})
 
 target_include_directories(kmip_fscrypt PRIVATE "${CMAKE_SOURCE_DIR}/libkmip")
 target_link_libraries(kmip_fscrypt PRIVATE kmip
